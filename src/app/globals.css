@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sppp-50: #f0fdf4;
+  --color-sppp-100: #dcfce7;
+  --color-sppp-200: #bbf7d0;
+  --color-sppp-300: #86efac;
+  --color-sppp-400: #4ade80;
+  --color-sppp-500: #22c55e;
+  --color-sppp-600: #16a34a;
+  --color-sppp-700: #15803d;
+  --color-sppp-800: #166534;
+  --color-sppp-900: #14532d;
+  --color-sppp-950: #052e16;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}

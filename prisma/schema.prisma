@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+}
+
+enum ApplicationType {
+  INDIVIDU
+  PERSATUAN
+}
+
+enum ApplicationStatus {
+  DRAF
+  DIHANTAR
+  DALAM_SEMAKAN
+  DILULUSKAN
+  DITOLAK
+}
+
+enum MemberType {
+  INDIVIDU
+  PERSATUAN
+}
+
+enum MemberStatus {
+  AKTIF
+  TAMAT
+  DIGANTUNG
+}
+
+enum Gender {
+  LELAKI
+  PEREMPUAN
+}
+
+enum DisabilityCategory {
+  FIZIKAL
+  PENGLIHATAN
+  PENDENGARAN
+  INTELEKTUAL
+  LAIN_LAIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(STAFF)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  reviewedApplications Application[] @relation("ReviewedBy")
+}
+
+model Application {
+  id          String            @id @default(cuid())
+  referenceNo String            @unique
+  type        ApplicationType
+  status      ApplicationStatus @default(DIHANTAR)
+
+  // Maklumat pemohon individu
+  namaPenuh          String?
+  noKadPengenalan    String?
+  tarikhLahir        DateTime?
+  jantina            Gender?
+  bangsa             String?
+  agama              String?
+  kategoriKecacatan  DisabilityCategory?
+  peringkatKecacatan String?
+  alamat             String?
+  poskod             String?
+  bandar             String?
+  negeri             String?
+  noTelefon          String?
+  emel               String?
+
+  // Maklumat persatuan sukan
+  namaPersatuan      String?
+  noPendaftaranROS   String?
+  tahunPenubuhan     Int?
+  alamatPersatuan    String?
+  negeriPersatuan    String?
+  namaPIC            String?
+  jawatanPIC         String?
+  noTelefonPIC       String?
+  emelPIC            String?
+  bilanganAhli       Int?
+
+  // Dokumen & catatan
+  dokumenSokongan String?
+  catatanPemohon  String?
+  catatanAdmin    String?
+  sebabPenolakan  String?
+
+  reviewedById String?
+  reviewedBy   User?     @relation("ReviewedBy", fields: [reviewedById], references: [id])
+  reviewedAt   DateTime?
+
+  member Member?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Member {
+  id            String       @id @default(cuid())
+  noKeahlian    String       @unique
+  type          MemberType
+  status        MemberStatus @default(AKTIF)
+  tarikhMula    DateTime     @default(now())
+  tarikhTamat   DateTime?
+
+  applicationId String      @unique
+  application   Application @relation(fields: [applicationId], references: [id])
+
+  // Salinan maklumat ahli
+  namaPenuh          String?
+  noKadPengenalan    String?
+  tarikhLahir        DateTime?
+  jantina            Gender?
+  bangsa             String?
+  agama              String?
+  kategoriKecacatan  DisabilityCategory?
+  peringkatKecacatan String?
+  alamat             String?
+  poskod             String?
+  bandar             String?
+  negeri             String?
+  noTelefon          String?
+  emel               String?
+
+  namaPersatuan    String?
+  noPendaftaranROS String?
+  tahunPenubuhan   Int?
+  alamatPersatuan  String?
+  negeriPersatuan  String?
+  namaPIC          String?
+  jawatanPIC       String?
+  noTelefonPIC     String?
+  emelPIC          String?
+  bilanganAhli     Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
